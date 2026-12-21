@@ -32,7 +32,7 @@ header strong{font-size:22px;font-weight:800;display:block}
 nav{display:flex;flex-wrap:wrap;gap:2px 4px;padding:8px 0 10px}nav button{min-height:44px;padding:6px 12px;background:transparent;border-color:transparent;color:#fff;border-radius:10px}
 nav [aria-current=page]{background:#fff;color:#1b5470}nav :focus-visible{outline-color:#fff}
 </style>
-<header><div><strong>منصة التميز التعليمية</strong><nav id="nv" aria-label="أقسام المنصة"><button type="button" data-go="home">المهارات</button><button type="button" data-go="book">كتاب الطالب</button><button type="button" data-go="exam">الاختبار الشامل</button><button type="button" data-go="plan">الخطة</button><button type="button" data-go="board">السبورة</button><button type="button" data-go="sheet">أوراق العمل</button></nav></div></header>
+<header><div><strong>منصة التميز التعليمية</strong><nav id="nv" aria-label="أقسام المنصة"><button type="button" data-go="home">المهارات</button><button type="button" data-go="book">كتاب الطالب</button><button type="button" data-go="exam">الاختبار الشامل</button><button type="button" data-go="plan">الخطة</button><button type="button" data-go="board">السبورة</button><button type="button" data-go="sheet">أوراق العمل</button><button type="button" data-go="res">نتائج الطلاب</button></nav></div></header>
 <main>
 <section id="gate" hidden>
 <h1 id="gh" tabindex="-1">تدريب نافس للصفين الثالث والسادس</h1>
@@ -194,10 +194,22 @@ label{font-weight:700;display:block;margin-bottom:4px}
 <div class="card" id="parts"></div>
 <div class="card"><h2>أرسل النتيجة لمعلمك</h2>
 <label for="name">اسم الطالب</label><input id="name" autocomplete="off" maxlength="50">
+<label for="cls" style="margin-top:12px">الفصل</label><select id="cls"><option value="">اختر فصلك</option><option value="1">١ (أ)</option><option value="2">٢ (ب)</option><option value="3">٣ (ج)</option><option value="4">٤ (د)</option><option value="5">٥ (هـ)</option><option value="6">٦ (و)</option></select>
 <p id="msg"></p>
-<div class="row"><a class="btn" id="wa" target="_blank" rel="noopener">افتح الواتساب</a><button class="alt" id="copy" type="button">انسخ الرسالة</button></div></div>
+<div class="row"><button id="send" type="button">أرسل لمعلمي</button></div>
+<p id="smsg" role="status" style="margin:12px 0 0"></p><small>يصل لمعلمك اسمك وفصلك ونتيجتك فقط.</small></div>
 <div class="card" id="revbox"><h2>راجع ما أخطأت فيه</h2><div id="rev"></div></div>
 <div class="row"><button id="again" type="button">تدريب جديد</button><button class="onbg" type="button" data-home>كل المهارات</button></div>
+</section>
+<style>
+#rows{list-style:none;padding:0;margin:14px 0 0}#rows li{display:flex;gap:12px;align-items:center;border-top:1.5px solid var(--line);padding:12px 0}#rows li>div{flex:1}#rows b{display:block}#rows small{display:block}
+#rows strong{font-size:22px;white-space:nowrap}
+</style>
+<section id="res" hidden>
+<h1 id="rh" tabindex="-1">نتائج الطلاب</h1><p>تصلك هنا نتائج الطلاب الذين دخلوا من رابط طلابك.</p>
+<div class="two"><div><label for="rsub">المادة</label><select id="rsub"></select></div><div><label for="rcls">الفصل</label><select id="rcls"></select></div></div>
+<div class="row"><button type="button" id="rload">حدّث النتائج</button><button type="button" class="alt" id="rcsv">نزّل ملف Excel</button></div>
+<p id="rmsg" role="status" style="margin:14px 0 0"></p><ul id="rows"></ul>
 </section>
 <p style="margin-top:24px"><small>منصة التميز التعليمية. تدريب من إعداد المنصة، وليس نموذجًا رسميًا من نافس.</small></p>
 </main>
@@ -1263,9 +1275,9 @@ const H3={
 'place-value':[['ما أكبر عدد يمكن تكوينه من الأرقام ٣، ٨، ٠، ٥ دون تكرار؟','٨٥٣٠','٨٣٥٠','٨٥٠٣','٥٨٣٠','نضع أكبر رقم في الألوف ثم الذي يليه.'],['عدد من ٣ أرقام، عشراته صفر، ومجموع رقميه الآخرين ٥، ومئاته أكبر من آحاده بواحد. ما العدد؟','٣٠٢','٢٠٣','٤٠١','٣٢٠','٣ + ٢ = ٥، و٣ أكبر من ٢ بواحد.']],
 'read-write':[['كم مرة نكتب الصفر في العدد «ستة آلاف وثمانية»؟','مرتين','مرة واحدة','ثلاث مرات','لا نكتبه','العدد ٦٠٠٨، وفيه صفران.'],['زدنا ١٠٠ على «ألفان وتسعمئة وعشرون». ما العدد الجديد؟','ثلاثة آلاف وعشرون','ألفان وألف وعشرون','ثلاثة آلاف ومئتان','ألفان وتسعمئة وثلاثون','٢٩٢٠ + ١٠٠ = ٣٠٢٠.']],
 'counting':[['أعدّ بالثلاثات من ٣. أي عدد لن أصل إليه؟','٢٠','٢١','١٨','٢٤','٢٠ لا يقبل القسمة على ٣.'],['جمعنا عددًا زوجيًا وعددًا فرديًا. كيف يكون الناتج؟','فرديًا دائمًا','زوجيًا دائمًا','مرة زوجيًا ومرة فرديًا','صفرًا','مثال: ٤ + ٣ = ٧، و١٠ + ٥ = ١٥.']],
-'compare':[['أي رقم نضعه في الفراغ ليصبح العدد ٤□٧ أكبر من ٤٦٩؟','٧','٦','٥','٠','٤٧٧ أكبر من ٤٦٩، أما ٤٦٧ فأصغر منه.'],['عدد أكبر من ٥٨٩ وأصغر من ٥٩٣، وهو فردي. ما العدد؟','٥٩١','٥٩٠','٥٨٩','٥٩٣','الأعداد بينهما ٥٩٠ و٥٩١ و٥٩٢، والفردي منها ٥٩١.']],
+'compare':[['أي رقم نضعه في الفراغ ليصبح العدد ‭٤□٧‬ أكبر من ٤٦٩؟','٧','٦','٥','٠','٤٧٧ أكبر من ٤٦٩، أما ٤٦٧ فأصغر منه.'],['عدد أكبر من ٥٨٩ وأصغر من ٥٩٣، وهو فردي. ما العدد؟','٥٩١','٥٩٠','٥٨٩','٥٩٣','الأعداد بينهما ٥٩٠ و٥٩١ و٥٩٢، والفردي منها ٥٩١.']],
 'rounding':[['ما أصغر عدد يُقرّب إلى ٣٠٠ عند التقريب إلى أقرب مئة؟','٢٥٠','٢٩٠','٣٠٠','٢٤٩','٢٥٠ في المنتصف فيُقرّب إلى الأعلى، و٢٤٩ يُقرّب إلى ٢٠٠.'],['قُرّب عدد إلى أقرب عشرة فأصبح ٤٥٠. أي عدد لا يمكن أن يكون؟','٤٥٦','٤٤٥','٤٥٢','٤٤٨','٤٥٦ يُقرّب إلى ٤٦٠.']],
-'add-subtract':[['ما الرقم المفقود؟ ٢□٥ + ١٣٨ = ٣٨٣','٤','٥','٣','٨','٣٨٣ − ١٣٨ = ٢٤٥.'],['طرح طالب ٤٠٠ − ١٥٦ فكتب ٣٥٦. ما خطؤه؟','طرح الصفر من الرقم الأكبر ولم يعد التجميع','جمع العددين','نسي منزلة المئات','لم يخطئ','الصحيح ٢٤٤، ويلزم أخذ مئة وإعادة تجميعها.']],
+'add-subtract':[['ما الرقم المفقود؟ ‭٢□٥‬ + ١٣٨ = ٣٨٣','٤','٥','٣','٨','٣٨٣ − ١٣٨ = ٢٤٥.'],['طرح طالب ٤٠٠ − ١٥٦ فكتب ٣٥٦. ما خطؤه؟','طرح الصفر من الرقم الأكبر ولم يعد التجميع','جمع العددين','نسي منزلة المئات','لم يخطئ','الصحيح ٢٤٤، ويلزم أخذ مئة وإعادة تجميعها.']],
 'estimation':[['معك ٥٠٠ ريال، وتريد شراء غرض بـ٢٩٥ وآخر بـ١٨٩ ريالًا. هل يكفي المبلغ؟','نعم، لأن ٣٠٠ + ٢٠٠ = ٥٠٠ والثمنان أقل من التقدير','لا، لأن المجموع ٦٠٠','لا، لأن ٢٩٥ كبير','لا يمكن أن نعرف','قرّبنا الثمنين إلى الأعلى وبقي المبلغ كافيًا.'],['أي موقف نحتاج فيه إلى جواب دقيق؟','حساب الباقي عند الشراء','عدد حبات الرمل في كوب','عدد الحضور في ملعب','المسافة إلى القمر','النقود تحتاج إلى حساب دقيق.']],
 'multiply-divide':[['إذا كان ٧ × ٨ = ٥٦، فما ناتج ٧ × ٩؟','٦٣','٥٧','٦٥','٦٤','نضيف مجموعة واحدة من ٧: ٥٦ + ٧ = ٦٣.'],['مع أحمد ٢٦ كرة، ويضع كل ٦ كرات في صندوق. كم صندوقًا يحتاج ليضع الكرات كلها؟','٥','٤','٦','٢٠','٤ صناديق تتسع لـ٢٤ كرة، وتبقى كرتان تحتاجان إلى صندوق خامس.']],
 'fractions':[['أكل ماجد ٢ من ٨ قطع بيتزا، وأكل سعد ٣ قطع. ما الكسر الباقي؟','٣ من ٨','٥ من ٨','١ من ٨','٣ من ٥','٢ + ٣ = ٥، والباقي ٣ قطع من ٨.'],['ربع عدد هو ٥. ما العدد؟','٢٠','٩','١٠','١٥','العدد أربعة أرباع: ٥ × ٤ = ٢٠.']],
@@ -1503,13 +1515,13 @@ $('pnum').onchange=e=>showPaper(parseInt(e.target.value.replace(/[٠-٩]/g,d=>'�
 window.NAFS.bk=bk;
 
 const T=[['learn','أتعلّم'],['example','مثال محلول'],['think','أطبّق وأفكّر'],['test','أختبر نفسي'],['hots','تفكير عليا'],['game','ألعب']];
-const VIEWS=['home','skill','run','end','plan','board','sheet','book'];
+const VIEWS=['home','skill','run','end','plan','board','sheet','book','res'];
 const forT=h=>{try{return isT()?h:''}catch{return ''}};
 function draw(focus){
   for(const v of VIEWS)$(v).hidden=v!==st.view;
-  ({home,skill,run,end,plan,board,sheet,book})[st.view]();
+  ({home,skill,run,end,plan,board,sheet,book,res})[st.view]();
   const cur=st.view==='skill'?'home':(st.view==='run'||st.view==='end')?(isX(st.mode)?'exam':'home'):st.view;for(const b of $('nv').children)b.dataset.go===cur?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  if(focus){scrollTo(0,0);$({home:'hh',skill:'sh',run:st.sh?'shb':'q',end:'eh',plan:'ph',board:'bh',sheet:'wh',book:'kh'}[st.view]).focus({preventScroll:true})}
+  if(focus){scrollTo(0,0);$({home:'hh',skill:'sh',run:st.sh?'shb':'q',end:'eh',plan:'ph',board:'bh',sheet:'wh',book:'kh',res:'rh'}[st.view]).focus({preventScroll:true})}
 }
 function home(){
   $('subs').innerHTML=SUBS.map(u=>`<button type="button" data-sub="${u.id}" aria-pressed="${u===SUB}">${u.t}</button>`).join('');
@@ -1535,7 +1547,7 @@ function skill(){
 function start(mode){
   clearInterval(timer);
   const k=by(st.id),list=mode==='exam'?examList():mode==='hotx'?hotList():mode==='hots'?make(k,k.h.length,'h'):make(k,mode==='game'?1:tn(k));
-  Object.assign(st,{view:'run',mode,list,ans:[],i:0,pick:-1,left:60,pts:0,sh:false});draw(1);
+  Object.assign(st,{view:'run',mode,list,ans:[],i:0,pick:-1,left:60,pts:0,sh:false,sid:'',sent:false});draw(1);
   if(mode==='game')tick();
 }
 function tick(){clearInterval(timer);timer=setInterval(()=>{st.left--;if(st.view!=='run'||st.mode!=='game')return clearInterval(timer);
@@ -1566,14 +1578,15 @@ function end(){
   $('next').textContent=gm?(st.rec?'رقم قياسي جديد لك.':`رقمك القياسي ${ar(best['g-'+st.id]||0)}.`):isX(mode)&&weak.length?`راجع هذه المهارات: ${weak.join('، ')}.`:bad.length?'اقرأ تفسير ما أخطأت فيه، ثم جرّب تدريبًا جديدًا.':'انتقل إلى المهارة التالية.';
   $('parts').hidden=!isX(mode);
   $('parts').innerHTML='<h2>نتيجتك في كل مجال</h2>'+parts().map(([k,[a,b]])=>`<div class="sk"><div><span>${k}</span><span>${ar(a)} من ${ar(b)}</span></div><span class="tr"><i style="width:${a/b*100}%"></i></span></div>`).join('');
-  $('name').value=who;msg();
+  $('name').value=who;$('cls').value=LS('nafs3-cls','');if(!st.sid){st.sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);st.sent=false}$('smsg').textContent='';msg();
   $('revbox').hidden=!bad.length;
   $('rev').innerHTML=bad.map(([q,a])=>`<details><summary>${q.q}</summary>${q.pic}<p>إجابتك: ${a===undefined?'دون إجابة':q.o[a]}<br><strong>الصحيح: ${q.o[0]}</strong></p><p>${q.w}</p></details>`).join('');
 }
 function msg(){
   const {list,ans,mode}=st,ok=ans.filter(a=>a===0).length,t=mode==='exam'?'الاختبار الشامل':mode==='hotx'?'اختبار التفكير العليا':(mode==='game'?'تحدي الدقيقة: ':mode==='hots'?'تفكير عليا: ':'اختبار مهارة: ')+by(st.id).t;
   const m=`تدريب نافس، ${SUB.t}\n${t}\nالطالب: ${who.trim()||'........'}\nالنتيجة: ${mode==='game'?ar(st.pts)+' في دقيقة':`${ar(ok)} من ${ar(list.length)}`}`+(isX(mode)?'\n'+parts().map(([k,[a,b]])=>`- ${k}: ${ar(a)} من ${ar(b)}`).join('\n'):'');
-  $('msg').textContent=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m);$('copy').textContent='انسخ الرسالة';
+  $('msg').textContent=m.replace('\nالنتيجة:',`\nالفصل: ${ar($('cls').value)||'........'}\nالنتيجة:`);$('send').disabled=!!st.sent;$('send').textContent=st.sent?'أُرسلت':'أرسل لمعلمي';
+  return{s:SUB.t,t,r:mode==='game'?st.pts:ok,o:mode==='game'?0:list.length,w:[...new Set(list.filter((q,j)=>ans[j]!==undefined&&ans[j]!==0).map(q=>by(q.s).t))].join('، ')};
 }
 const open=(id,tab='learn')=>{clearInterval(timer);setSub(subOf(id).id);Object.assign(st,{view:'skill',id,tab,step:0,think:'',shown:false});draw(1);if(location.hash!=='#'+id)location.hash=id};
 const goHome=()=>{clearInterval(timer);st.view='home';draw(1);if(location.hash!=='#'+SUB.id)location.hash=SUB.id};
@@ -1610,7 +1623,35 @@ $('go').onclick=()=>{const {mode,i,list}=st;
   st.pick=-1;if(i+1<list.length){st.i++;draw(1)}else finish()};
 $('name').oninput=e=>{who=e.target.value;save();msg()};
 document.addEventListener('input',e=>{if(e.target.id==='thought')st.think=e.target.value});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='نُسخت الرسالة'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='حدّدنا النص، انسخه يدويًا'}};
+$('cls').onchange=e=>{put('nafs3-cls',e.target.value);msg()};
+/* ===== النتائج: من الطالب إلى معلمه ===== */
+const API='https://script.google.com/macros/s/AKfycbwHOuKu7xrzi0V1jtBCOwZPhoDPpT78JRzvRx1sVoseLdm-awQbrNj7yXkiP3xFd9kQ/exec';
+const call=async d=>{const c=new AbortController,t=setTimeout(()=>c.abort(),30000);try{const x=await(await fetch(API,{method:'POST',body:JSON.stringify(d),signal:c.signal})).json();if(!x.ok)throw 0;return x}finally{clearTimeout(t)}};
+const myKey=()=>{const c=teacher();if(c)return stuKey(c);return[memKey,LS('nafs3-key','')].find(k=>k&&keyOk(k))||''};
+$('send').onclick=async()=>{const k=myKey();
+  if(!who.trim()){$('smsg').textContent='اكتب اسمك أولًا.';return $('name').focus()}
+  if(!$('cls').value){$('smsg').textContent='اختر فصلك أولًا.';return $('cls').focus()}
+  if(!k){$('smsg').textContent='افتح التدريب من رابط معلمك، ثم أرسل النتيجة.';return}
+  const id=st.sid,d=msg();$('send').disabled=true;$('send').textContent='يُرسل...';$('smsg').textContent='';
+  try{await call({a:'add',k,id,n:who.trim(),c:$('cls').value,...d});if(st.sid===id){st.sent=true;if(st.view==='end'){msg();$('smsg').textContent='وصلت نتيجتك لمعلمك.'}}}
+  catch{if(st.sid===id&&st.view==='end'){msg();$('smsg').textContent='لم تُرسل النتيجة. تأكد من الإنترنت ثم حاول مرة أخرى.'}}};
+let RS=null,rbusy=false;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const when=t=>ar(new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(t));
+const rshow=()=>(RS||[]).filter(x=>(!$('rsub').value||x[3]===$('rsub').value)&&(!$('rcls').value||x[2]===$('rcls').value));
+function res(){
+  if(!$('rsub').options.length){$('rsub').innerHTML='<option value="">كل المواد</option>'+SUBS.map(u=>`<option>${u.t}</option>`).join('');$('rcls').innerHTML='<option value="">كل الفصول</option>'+[...$('cls').options].slice(1).map(o=>`<option value="${o.value}">${o.text}</option>`).join('')}
+  if(!RS&&!rbusy)return rget();rdraw()}
+function rdraw(){const L=rshow(),g=L.filter(x=>x[6]>0);$('rcsv').disabled=!L.length;
+  $('rows').innerHTML=L.map(x=>`<li><div><b>${esc(x[1])}</b><small>${esc(x[3])}، الفصل ${ar(esc(x[2]))}</small><small>${ar(esc(x[4]))}</small>${x[7]?`<small>يحتاج مراجعة: ${esc(x[7])}</small>`:''}<small>${when(x[0])}</small></div><strong>${x[6]?`${ar(x[5])} من ${ar(x[6])}`:`${ar(x[5])} في دقيقة`}</strong></li>`).join('');
+  if(RS)$('rmsg').textContent=L.length?ar(`عدد النتائج: ${L.length}، عدد الطلاب: ${new Set(L.map(x=>x[1]+x[2])).size}`+(g.length?`، متوسط الدرجات: ${Math.round(100*g.reduce((a,x)=>a+x[5]/x[6],0)/g.length)}٪`:'')):RS.length?'لا توجد نتائج بهذا الاختيار.':'لم تصل نتائج بعد. أرسل رابط طلابك، وتظهر هنا نتيجة كل طالب يضغط «أرسل لمعلمي».'}
+async function rget(){const c=teacher();if(!c){$('rows').innerHTML='';$('rcsv').disabled=true;$('rmsg').textContent='نتائج الطلاب تحتاج كود اشتراك. النسخة التجريبية ليس لها رابط طلاب.';return}
+  rbusy=true;$('rload').disabled=true;$('rmsg').textContent='تُحمّل النتائج...';
+  try{RS=(await call({a:'list',c})).rows;rdraw()}catch{rdraw();$('rmsg').textContent='تعذّر تحميل النتائج. تأكد من الإنترنت ثم اضغط «حدّث النتائج».'}
+  rbusy=false;$('rload').disabled=false}
+$('rload').onclick=rget;$('rsub').onchange=$('rcls').onchange=rdraw;
+$('rcsv').onclick=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"',T=[['اسم الطالب','الفصل','المادة','الاختبار','الدرجة','من','يحتاج مراجعة','التاريخ'],...rshow().map(x=>[x[1],x[2],x[3],x[4],x[5],x[6]||'',x[7],when(x[0])])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='نتائج نافس.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 const route=()=>{if(takeKey()&&locked&&allowed())return unlock();if(locked)return;const h=location.hash.slice(1);if(by(h)){if(st.id!==h||st.view==='home')open(h)}else if(TV.includes(h)&&isT()){if(st.view!==h){clearInterval(timer);st.view=h;draw(1)}}else if(SUBS.some(u=>u.id===h)){if(st.view!=='home'||SUB.id!==h){setSub(h);goHome()}}else if(h==='home'&&st.view!=='home')goHome()};
 addEventListener('hashchange',route);
 window.NAFS.st=()=>st;
@@ -1633,7 +1674,7 @@ let locked=false;
 const takeKey=()=>{const q=location.hash.match(/^#c-([A-Za-z0-9]{11})$/);if(q){if(codeOk(q[1])){memCode=cnorm(q[1]);put('nafs3-code',memCode)}history.replaceState(null,'',location.pathname+location.search);return true}const m=location.hash.match(/^#s-([A-Za-z0-9]{10})$/);if(!m)return false;if(keyOk(m[1])){memKey=cnorm(m[1]);put('nafs3-key',memKey)}history.replaceState(null,'',location.pathname+location.search);return true};
 const lock=()=>{locked=true;clearInterval(timer);for(const v of VIEWS)$(v).hidden=true;$('nv').hidden=true;$('gate').hidden=false};
 const unlock=()=>{locked=false;$('gate').hidden=true;$('nv').hidden=false;tcard();draw();route()};
-const TV=['plan','board','book','sheet'];/* للمعلم فقط */
+const TV=['plan','board','book','sheet','res'];/* للمعلم فقط */
 const isT=()=>!!teacher()||trialOn();
 function tcard(){const c=teacher();const T=isT();for(const v of TV)$('nv').querySelector(`[data-go=${v}]`).hidden=!T;if(!T&&TV.includes(st.view)){st.view='home';draw()}$('tcard').hidden=!c;if(!c)return;const u=location.origin+location.pathname+'#s-'+stuKey(c);$('tlink').textContent=u;$('twa').href='https://wa.me/?text='+encodeURIComponent('تدريب نافس للصفين الثالث والسادس\nاختر المادة وابدأ التدريب:\nافتح الرابط وابدأ التدريب:\n'+u)}
 $('gform').onsubmit=e=>{e.preventDefault();const c=$('gcode').value;if(!codeOk(c)){$('gerr').textContent=rvk.includes(cnorm(c))?'هذا الكود موقوف. تواصل مع المنصة.':'الكود غير صحيح. تأكد منه وحاول مرة أخرى.';return $('gcode').focus()}$('gerr').textContent='';memCode=cnorm(c);put('nafs3-code',memCode);unlock();scrollTo(0,0)};
