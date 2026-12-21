@@ -720,7 +720,7 @@ $('go').onclick=()=>{const {mode,i,list}=st;
 $('name').oninput=e=>{who=e.target.value;save();msg()};
 document.addEventListener('input',e=>{if(e.target.id==='thought')st.think=e.target.value});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='نُسخت الرسالة'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='حدّدنا النص، انسخه يدويًا'}};
-const route=()=>{if(takeKey()&&locked&&allowed())return unlock();if(locked)return;const h=location.hash.slice(1);if(by(h)){if(st.id!==h||st.view==='home')open(h)}else if(['plan','board','sheet','book'].includes(h)){if(st.view!==h){clearInterval(timer);st.view=h;draw(1)}}else if(h==='home'&&st.view!=='home')goHome()};
+const route=()=>{if(takeKey()&&locked&&allowed())return unlock();if(locked)return;const h=location.hash.slice(1);if(by(h)){if(st.id!==h||st.view==='home')open(h)}else if((['plan','board','book'].includes(h)||h==='sheet'&&isT())){if(st.view!==h){clearInterval(timer);st.view=h;draw(1)}}else if(h==='home'&&st.view!=='home')goHome()};
 addEventListener('hashchange',route);
 window.NAFS.st=()=>st;
 $('heropic').innerHTML=blocks([1,2,4,3],1);
@@ -739,10 +739,11 @@ const teacher=()=>{for(const c of[memCode,LS('nafs3-code',''),LS('tmz-profile',n
 const trialOn=()=>{const t=+LS('tmz-trial0',0);return LS('tmz-profile',null)?.code==='TRIAL'&&t>0&&Date.now()<t+30*864e5};
 const allowed=()=>!!teacher()||trialOn()||keyOk(memKey)||keyOk(LS('nafs3-key',''));
 let locked=false;
-const takeKey=()=>{const m=location.hash.match(/^#s-([A-Za-z0-9]{10})$/);if(!m)return false;if(keyOk(m[1])){memKey=cnorm(m[1]);put('nafs3-key',memKey)}history.replaceState(null,'',location.pathname+location.search);return true};
+const takeKey=()=>{const q=location.hash.match(/^#c-([A-Za-z0-9]{11})$/);if(q){if(codeOk(q[1])){memCode=cnorm(q[1]);put('nafs3-code',memCode)}history.replaceState(null,'',location.pathname+location.search);return true}const m=location.hash.match(/^#s-([A-Za-z0-9]{10})$/);if(!m)return false;if(keyOk(m[1])){memKey=cnorm(m[1]);put('nafs3-key',memKey)}history.replaceState(null,'',location.pathname+location.search);return true};
 const lock=()=>{locked=true;clearInterval(timer);for(const v of VIEWS)$(v).hidden=true;$('nv').hidden=true;$('gate').hidden=false};
 const unlock=()=>{locked=false;$('gate').hidden=true;$('nv').hidden=false;tcard();draw();route()};
-function tcard(){const c=teacher();$('tcard').hidden=!c;if(!c)return;const u=location.origin+location.pathname+'#s-'+stuKey(c);$('tlink').textContent=u;$('twa').href='https://wa.me/?text='+encodeURIComponent('تدريب نافس، رياضيات ثالث\nافتح الرابط وابدأ التدريب:\n'+u)}
+const isT=()=>!!teacher()||trialOn();
+function tcard(){const c=teacher();$('nv').querySelector('[data-go=sheet]').hidden=!isT();if(!isT()&&st.view==='sheet'){st.view='home';draw()}$('tcard').hidden=!c;if(!c)return;const u=location.origin+location.pathname+'#s-'+stuKey(c);$('tlink').textContent=u;$('twa').href='https://wa.me/?text='+encodeURIComponent('تدريب نافس، رياضيات ثالث\nافتح الرابط وابدأ التدريب:\n'+u)}
 $('gform').onsubmit=e=>{e.preventDefault();const c=$('gcode').value;if(!codeOk(c)){$('gerr').textContent=rvk.includes(cnorm(c))?'هذا الكود موقوف. تواصل مع المنصة.':'الكود غير صحيح. تأكد منه وحاول مرة أخرى.';return $('gcode').focus()}$('gerr').textContent='';memCode=cnorm(c);put('nafs3-code',memCode);unlock();scrollTo(0,0)};
 $('tcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('tlink').textContent);$('tcopy').textContent='نُسخ الرابط'}catch{getSelection().selectAllChildren($('tlink'));$('tcopy').textContent='حدّدنا الرابط، انسخه يدويًا'}};
 const rvLoad=()=>fetch('/tamayuz/revoked.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(L=>{if(!Array.isArray(L))return;rvk=L.map(cnorm);put('tmz-rv',rvk);if(!locked&&!allowed())lock();else tcard()}).catch(()=>{});
