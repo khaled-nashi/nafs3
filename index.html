@@ -1504,6 +1504,7 @@ window.NAFS.bk=bk;
 
 const T=[['learn','أتعلّم'],['example','مثال محلول'],['think','أطبّق وأفكّر'],['test','أختبر نفسي'],['hots','تفكير عليا'],['game','ألعب']];
 const VIEWS=['home','skill','run','end','plan','board','sheet','book'];
+const forT=h=>{try{return isT()?h:''}catch{return ''}};
 function draw(focus){
   for(const v of VIEWS)$(v).hidden=v!==st.view;
   ({home,skill,run,end,plan,board,sheet,book})[st.view]();
@@ -1522,7 +1523,7 @@ function skill(){
   const s=by(st.id);if(s.p&&st.tab==='game')st.tab='learn';$('sh').textContent=s.t;$('sg').textContent=s.s;
   $('tabs').innerHTML=T.filter(([k])=>!(s.p&&k==='game')).map(([k,n])=>`<button type="button" role="tab" id="t-${k}" aria-selected="${k===st.tab}" data-tab="${k}">${n}</button>`).join('');
   const b={
-   learn:()=>(s.p?`<div class="card"><h2>أقرأ النص</h2><div class="psg" style="margin:0">${s.p}</div></div>`:'')+s.l.map(([h,p,x])=>`<div class="card"><h2>${h}</h2><p>${p}</p>${x}</div>`).join('')+`<div class="row"><button type="button" data-tab="example">التالي: مثال محلول</button><button type="button" class="alt" id="toboard">اشرح على السبورة</button><button type="button" class="alt" id="tobook">${bk.links[s.id]?`صفحة الكتاب`:`كتاب الطالب`}</button></div>`,
+   learn:()=>(s.p?`<div class="card"><h2>أقرأ النص</h2><div class="psg" style="margin:0">${s.p}</div></div>`:'')+s.l.map(([h,p,x])=>`<div class="card"><h2>${h}</h2><p>${p}</p>${x}</div>`).join('')+`<div class="row"><button type="button" data-tab="example">التالي: مثال محلول</button>${forT(`<button type="button" class="alt" id="toboard">اشرح على السبورة</button><button type="button" class="alt" id="tobook">${bk.links[s.id]?`صفحة الكتاب`:`كتاب الطالب`}</button>`)}</div>`,
    example:()=>{const n=s.e[1].length,k=st.step;return `<div class="card">${psgD(s.p)}<h2>${s.e[0]}</h2><ol class="steps">${s.e[1].slice(0,k).map(x=>`<li>${x}</li>`).join('')}</ol>${k>n?`<div class="ans"><strong>${s.e[2]}</strong></div>`:''}<div class="row">${k<=n?`<button type="button" id="stepb">${k===0?'اعرض الخطوة الأولى':k<n?'الخطوة التالية':'اعرض الجواب'}</button>`:`<button type="button" data-tab="think">التالي: أطبّق وأفكّر</button>`}</div></div>`},
    think:()=>`<div class="card">${psgD(s.p)}<h2>${s.th[0]}</h2><label for="thought">اكتب تفكيرك</label><textarea id="thought" rows="3"></textarea>${st.shown?`<div class="ans"><strong>جواب مقترح</strong><p>${s.th[1]}</p></div>`:''}<div class="row">${st.shown?`<button type="button" data-tab="test">التالي: أختبر نفسي</button>`:`<button type="button" id="showb">قارن بالجواب المقترح</button>`}</div></div>`,
    test:()=>`<div class="card"><h2>${tn(s)===6?'٦':'٨'} أسئلة، ومع كل سؤال تفسير</h2><p>${s.b?'يتغير ترتيب الأسئلة والخيارات في كل مرة.':'تتغير الأسئلة في كل مرة.'}${best[s.id]!==undefined?` أفضل نتيجة لك ${ar(best[s.id])} من ${ar(tn(s))}.`:''}</p><div class="row"><button type="button" data-run="test">ابدأ الاختبار</button></div></div>`,
@@ -1610,7 +1611,7 @@ $('go').onclick=()=>{const {mode,i,list}=st;
 $('name').oninput=e=>{who=e.target.value;save();msg()};
 document.addEventListener('input',e=>{if(e.target.id==='thought')st.think=e.target.value});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='نُسخت الرسالة'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='حدّدنا النص، انسخه يدويًا'}};
-const route=()=>{if(takeKey()&&locked&&allowed())return unlock();if(locked)return;const h=location.hash.slice(1);if(by(h)){if(st.id!==h||st.view==='home')open(h)}else if((['plan','board','book'].includes(h)||h==='sheet'&&isT())){if(st.view!==h){clearInterval(timer);st.view=h;draw(1)}}else if(SUBS.some(u=>u.id===h)){if(st.view!=='home'||SUB.id!==h){setSub(h);goHome()}}else if(h==='home'&&st.view!=='home')goHome()};
+const route=()=>{if(takeKey()&&locked&&allowed())return unlock();if(locked)return;const h=location.hash.slice(1);if(by(h)){if(st.id!==h||st.view==='home')open(h)}else if(TV.includes(h)&&isT()){if(st.view!==h){clearInterval(timer);st.view=h;draw(1)}}else if(SUBS.some(u=>u.id===h)){if(st.view!=='home'||SUB.id!==h){setSub(h);goHome()}}else if(h==='home'&&st.view!=='home')goHome()};
 addEventListener('hashchange',route);
 window.NAFS.st=()=>st;
 
@@ -1632,8 +1633,9 @@ let locked=false;
 const takeKey=()=>{const q=location.hash.match(/^#c-([A-Za-z0-9]{11})$/);if(q){if(codeOk(q[1])){memCode=cnorm(q[1]);put('nafs3-code',memCode)}history.replaceState(null,'',location.pathname+location.search);return true}const m=location.hash.match(/^#s-([A-Za-z0-9]{10})$/);if(!m)return false;if(keyOk(m[1])){memKey=cnorm(m[1]);put('nafs3-key',memKey)}history.replaceState(null,'',location.pathname+location.search);return true};
 const lock=()=>{locked=true;clearInterval(timer);for(const v of VIEWS)$(v).hidden=true;$('nv').hidden=true;$('gate').hidden=false};
 const unlock=()=>{locked=false;$('gate').hidden=true;$('nv').hidden=false;tcard();draw();route()};
+const TV=['plan','board','book','sheet'];/* للمعلم فقط */
 const isT=()=>!!teacher()||trialOn();
-function tcard(){const c=teacher();$('nv').querySelector('[data-go=sheet]').hidden=!isT();if(!isT()&&st.view==='sheet'){st.view='home';draw()}$('tcard').hidden=!c;if(!c)return;const u=location.origin+location.pathname+'#s-'+stuKey(c);$('tlink').textContent=u;$('twa').href='https://wa.me/?text='+encodeURIComponent('تدريب نافس للصفين الثالث والسادس\nاختر المادة وابدأ التدريب:\nافتح الرابط وابدأ التدريب:\n'+u)}
+function tcard(){const c=teacher();const T=isT();for(const v of TV)$('nv').querySelector(`[data-go=${v}]`).hidden=!T;if(!T&&TV.includes(st.view)){st.view='home';draw()}$('tcard').hidden=!c;if(!c)return;const u=location.origin+location.pathname+'#s-'+stuKey(c);$('tlink').textContent=u;$('twa').href='https://wa.me/?text='+encodeURIComponent('تدريب نافس للصفين الثالث والسادس\nاختر المادة وابدأ التدريب:\nافتح الرابط وابدأ التدريب:\n'+u)}
 $('gform').onsubmit=e=>{e.preventDefault();const c=$('gcode').value;if(!codeOk(c)){$('gerr').textContent=rvk.includes(cnorm(c))?'هذا الكود موقوف. تواصل مع المنصة.':'الكود غير صحيح. تأكد منه وحاول مرة أخرى.';return $('gcode').focus()}$('gerr').textContent='';memCode=cnorm(c);put('nafs3-code',memCode);unlock();scrollTo(0,0)};
 $('tcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('tlink').textContent);$('tcopy').textContent='نُسخ الرابط'}catch{getSelection().selectAllChildren($('tlink'));$('tcopy').textContent='حدّدنا الرابط، انسخه يدويًا'}};
 const rvLoad=()=>fetch('/tamayuz/revoked.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(L=>{if(!Array.isArray(L))return;rvk=L.map(cnorm);put('tmz-rv',rvk);if(!locked&&!allowed())lock();else tcard()}).catch(()=>{});
